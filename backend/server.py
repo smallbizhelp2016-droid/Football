@@ -169,6 +169,44 @@ async def create_dj_set(dj_set: DJSetCreate, username: str = Depends(verify_toke
     await db.dj_sets.insert_one(doc)
     return dj_set_obj
 
+@api_router.post("/upload-audio")
+async def upload_audio(file: UploadFile = File(...), username: str = Depends(verify_token)):
+    """Upload audio file and return URL"""
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file provided")
+    
+    # Generate unique filename
+    file_ext = Path(file.filename).suffix
+    unique_filename = f"{uuid.uuid4()}{file_ext}"
+    file_path = AUDIO_DIR / unique_filename
+    
+    # Save file
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    
+    # Return URL path
+    audio_url = f"/uploads/audio/{unique_filename}"
+    return {"audio_url": audio_url, "filename": file.filename}
+
+@api_router.post("/upload-artwork")
+async def upload_artwork(file: UploadFile = File(...), username: str = Depends(verify_token)):
+    """Upload artwork image and return URL"""
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file provided")
+    
+    # Generate unique filename
+    file_ext = Path(file.filename).suffix
+    unique_filename = f"{uuid.uuid4()}{file_ext}"
+    file_path = ARTWORK_DIR / unique_filename
+    
+    # Save file
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    
+    # Return URL path
+    artwork_url = f"/uploads/artwork/{unique_filename}"
+    return {"artwork_url": artwork_url, "filename": file.filename}
+
 @api_router.get("/dj-sets", response_model=List[DJSet])
 async def get_dj_sets():
     sets = await db.dj_sets.find({}, {"_id": 0}).to_list(1000)
