@@ -54,6 +54,7 @@ const AdminDashboard = () => {
     image_url: "",
     is_popular: false
   });
+  const [editingEvent, setEditingEvent] = useState(null);
 
   useEffect(() => {
     const savedToken = localStorage.getItem('admin_token');
