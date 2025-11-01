@@ -769,10 +769,17 @@ const AdminDashboard = () => {
                     <Label className="text-white/80">Event Image</Label>
                     <Input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, 'event-image')} className="bg-white/5 border-white/10 text-white" data-testid="event-image-input" />
                   </div>
-                  <Button type="submit" className="bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] hover:from-[#ff7640] hover:to-[#ffb35d]" data-testid="create-event-btn">
-                    <Upload className="w-4 h-4 mr-2" />
-                    Create Event
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button type="submit" className="bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] hover:from-[#ff7640] hover:to-[#ffb35d]" data-testid="create-event-btn">
+                      <Upload className="w-4 h-4 mr-2" />
+                      {editingEvent ? "Update Event" : "Create Event"}
+                    </Button>
+                    {editingEvent && (
+                      <Button type="button" onClick={handleCancelEventEdit} variant="outline" className="border-white/20 text-white/70 hover:bg-white/10" data-testid="cancel-event-edit-btn">
+                        Cancel
+                      </Button>
+                    )}
+                  </div>
                 </form>
               </CardContent>
             </Card>
