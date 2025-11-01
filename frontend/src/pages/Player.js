@@ -20,6 +20,7 @@ const Player = () => {
   const [username, setUsername] = useState("");
   const [message, setMessage] = useState("");
   const [showUsernameInput, setShowUsernameInput] = useState(true);
+  const [events, setEvents] = useState([]);
   const audioRef = useRef(null);
   const chatEndRef = useRef(null);
 
