@@ -294,6 +294,17 @@ const AdminDashboard = () => {
                       <Input type="file" accept="audio/*" onChange={(e) => handleFileUpload(e, 'audio')} className="bg-white/5 border-white/10 text-white" data-testid="djset-audio-input" />
                     </div>
                   </div>
+                  <div>
+                    <Label className="text-white/80">Or Audio URL (Direct link to MP3/audio file)</Label>
+                    <Input 
+                      value={djSetForm.audio_url} 
+                      onChange={(e) => setDjSetForm({...djSetForm, audio_url: e.target.value})} 
+                      placeholder="https://example.com/your-audio-file.mp3" 
+                      className="bg-white/5 border-white/10 text-white" 
+                      data-testid="djset-audio-url-input" 
+                    />
+                    <p className="text-xs text-white/40 mt-1">Use this if file upload is too large. Paste a direct URL to your MP3 file.</p>
+                  </div>
                   <Button type="submit" className="bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] hover:from-[#ff7640] hover:to-[#ffb35d]" data-testid="create-djset-btn">
                     <Upload className="w-4 h-4 mr-2" />
                     Upload DJ Set
