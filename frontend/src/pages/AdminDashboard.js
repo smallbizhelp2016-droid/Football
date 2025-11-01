@@ -467,6 +467,52 @@ const AdminDashboard = () => {
               </CardContent>
             </Card>
 
+            {/* Scheduled Sets */}
+            <Card className="bg-white/5 border-white/10 backdrop-blur-lg mb-6">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-blue-400" />
+                  Scheduled Broadcasts ({schedules.filter(s => !s.is_played).length})
+                </CardTitle>
+                <CardDescription className="text-white/60">Upcoming automated DJ sets</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {schedules.filter(s => !s.is_played).length === 0 ? (
+                  <p className="text-white/50 text-center py-4">No scheduled broadcasts</p>
+                ) : (
+                  <div className="space-y-2">
+                    {schedules.filter(s => !s.is_played).map((schedule) => {
+                      const scheduledDate = new Date(schedule.scheduled_datetime);
+                      return (
+                        <div key={schedule.id} className="flex items-center justify-between p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg" data-testid="schedule-item">
+                          <div className="flex-1">
+                            <h4 className="text-white font-semibold">{schedule.dj_set_dj_name}</h4>
+                            <p className="text-white/60 text-sm">{schedule.dj_set_title}</p>
+                            <p className="text-blue-400 text-xs mt-1">
+                              <Clock className="w-3 h-3 inline mr-1" />
+                              {scheduledDate.toLocaleString('en-GB', { 
+                                timeZone: 'Europe/London',
+                                dateStyle: 'full',
+                                timeStyle: 'short'
+                              })} (UK Time)
+                            </p>
+                          </div>
+                          <Button 
+                            size="sm" 
+                            variant="destructive" 
+                            onClick={() => handleDeleteSchedule(schedule.id)}
+                            data-testid="delete-schedule-btn"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {/* DJ Sets List */}
             <Card className="bg-white/5 border-white/10 backdrop-blur-lg">
               <CardHeader>
