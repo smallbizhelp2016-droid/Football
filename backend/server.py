@@ -136,7 +136,7 @@ async def login(credentials: AdminLogin):
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
 # DJ Sets
-@api_router.post("/dj-sets", response_model=DJSet)
+@api_router.post("/dj-sets", response_model=DJSet, status_code=status.HTTP_201_CREATED)
 async def create_dj_set(dj_set: DJSetCreate, username: str = Depends(verify_token)):
     dj_set_obj = DJSet(**dj_set.model_dump())
     doc = dj_set_obj.model_dump()
