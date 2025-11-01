@@ -24,6 +24,10 @@ const AdminDashboard = () => {
   const [events, setEvents] = useState([]);
   const [nowPlaying, setNowPlaying] = useState(null);
   const [editingDJSet, setEditingDJSet] = useState(null);
+  const [schedules, setSchedules] = useState([]);
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [schedulingSet, setSchedulingSet] = useState(null);
+  const [scheduleDateTime, setScheduleDateTime] = useState("");
 
   // DJ Set Form
   const [djSetForm, setDjSetForm] = useState({
