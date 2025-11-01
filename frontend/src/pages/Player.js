@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Slider } from "@/components/ui/slider";
-import { Radio, Pause, Play, Volume2, Send, ArrowLeft } from "lucide-react";
+import { Radio, Pause, Play, Volume2, Send, ArrowLeft, Calendar, Clock, MapPin, Tag } from "lucide-react";
 import { toast } from "sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
