@@ -48,6 +48,7 @@ class DJSet(BaseModel):
     duration: str
     artwork_url: Optional[str] = None
     audio_data: Optional[str] = None  # Base64 encoded audio
+    audio_url: Optional[str] = None  # Direct URL to audio file
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     is_active: bool = False
 
@@ -59,6 +60,7 @@ class DJSetCreate(BaseModel):
     duration: str
     artwork_url: Optional[str] = None
     audio_data: Optional[str] = None
+    audio_url: Optional[str] = None
 
 class NowPlaying(BaseModel):
     model_config = ConfigDict(extra="ignore")
