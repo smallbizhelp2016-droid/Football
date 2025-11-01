@@ -62,6 +62,15 @@ const Player = () => {
     }
   };
 
+  const fetchEvents = async () => {
+    try {
+      const response = await axios.get(`${API}/events`);
+      setEvents(response.data);
+    } catch (error) {
+      console.error("Error fetching events:", error);
+    }
+  };
+
   const togglePlay = () => {
     if (!nowPlaying?.audio_data && !nowPlaying?.audio_url) {
       toast.error("No audio available");
