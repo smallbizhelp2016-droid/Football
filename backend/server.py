@@ -204,7 +204,7 @@ async def get_messages():
     return list(reversed(messages))
 
 # Events
-@api_router.post("/events", response_model=Event)
+@api_router.post("/events", response_model=Event, status_code=status.HTTP_201_CREATED)
 async def create_event(event: EventCreate, username: str = Depends(verify_token)):
     event_obj = Event(**event.model_dump())
     doc = event_obj.model_dump()
