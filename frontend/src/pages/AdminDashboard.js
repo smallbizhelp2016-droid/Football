@@ -381,10 +381,17 @@ const AdminDashboard = () => {
                     />
                     <p className="text-xs text-white/40 mt-1">Use this if file upload is too large. Paste a direct URL to your MP3 file.</p>
                   </div>
-                  <Button type="submit" className="bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] hover:from-[#ff7640] hover:to-[#ffb35d]" data-testid="create-djset-btn">
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload DJ Set
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button type="submit" className="bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] hover:from-[#ff7640] hover:to-[#ffb35d]" data-testid="create-djset-btn">
+                      <Upload className="w-4 h-4 mr-2" />
+                      {editingDJSet ? "Update DJ Set" : "Upload DJ Set"}
+                    </Button>
+                    {editingDJSet && (
+                      <Button type="button" onClick={handleCancelEdit} variant="outline" className="border-white/20 text-white/70 hover:bg-white/10" data-testid="cancel-edit-btn">
+                        Cancel
+                      </Button>
+                    )}
+                  </div>
                 </form>
               </CardContent>
             </Card>
