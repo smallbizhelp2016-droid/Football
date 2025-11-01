@@ -326,13 +326,18 @@ async def delete_event(event_id: str, username: str = Depends(verify_token)):
 
 app.include_router(api_router)
 
+# Add CORS middleware BEFORE mounting static files
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
     allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"]
 )
+
+# Mount static files for uploads AFTER CORS middleware
+app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 logging.basicConfig(
     level=logging.INFO,
