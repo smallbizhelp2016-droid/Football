@@ -200,8 +200,21 @@ const AdminDashboard = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success("Now playing updated!");
+      fetchData(token);
     } catch (error) {
       toast.error("Failed to set now playing");
+    }
+  };
+
+  const handleStopPlaying = async () => {
+    try {
+      await axios.delete(`${API}/now-playing`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Stream stopped");
+      fetchData(token);
+    } catch (error) {
+      toast.error("Failed to stop stream");
     }
   };
 
