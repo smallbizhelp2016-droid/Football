@@ -31,7 +31,8 @@ const AdminDashboard = () => {
     genre: "",
     duration: "",
     artwork_url: "",
-    audio_data: ""
+    audio_data: "",
+    audio_url: ""
   });
 
   // Event Form
