@@ -655,11 +655,24 @@ const AdminDashboard = () => {
                               Play Now
                             </Button>
                           )}
+                          {set.audio_url && set.audio_url.includes('/api/uploads/') && (
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => handleDeleteAudioFile(set.id, set.title)}
+                              className="border-yellow-500/50 text-yellow-400 hover:bg-yellow-500 hover:text-white"
+                              data-testid="delete-audio-btn"
+                              title="Delete audio file only (keeps DJ set entry)"
+                            >
+                              <FileAudio className="w-4 h-4" />
+                            </Button>
+                          )}
                           <Button 
                             size="sm" 
                             variant="destructive" 
                             onClick={() => handleDeleteDJSet(set.id)} 
                             data-testid="delete-djset-btn"
+                            title="Delete entire DJ set"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
