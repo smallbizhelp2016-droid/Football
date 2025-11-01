@@ -71,6 +71,7 @@ class NowPlaying(BaseModel):
     description: str
     artwork_url: Optional[str] = None
     audio_data: Optional[str] = None
+    audio_url: Optional[str] = None
     status: str = "ON AIR"
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
