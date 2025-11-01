@@ -340,6 +340,35 @@ async def delete_event(event_id: str, username: str = Depends(verify_token)):
         raise HTTPException(status_code=404, detail="Event not found")
     return {"message": "Event deleted"}
 
+# Schedules
+@api_router.post("/schedules", response_model=Schedule, status_code=status.HTTP_201_CREATED)
+async def create_schedule(schedule: ScheduleCreate, username: str = Depends(verify_token)):
+    dj_set = await db.dj_sets.find_one({"id": schedule.dj_set_id}, {"_id": 0})
+    if not dj_set:
+        raise HTTPException(status_code=404, detail="DJ set not found")
+    
+    schedule_obj = Schedule(
+        dj_set_id=schedule.dj_set_id,
+        dj_set_title=dj_set['title'],
+        dj_set_dj_name=dj_set['dj_name'],
+        scheduled_datetime=schedule.scheduled_datetime
+    )
+    doc = schedule_obj.model_dump()
+    await db.schedules.insert_one(doc)
+    return schedule_obj
+
+@api_router.get("/schedules", response_model=List[Schedule])
+async def get_schedules():
+    schedules = await db.schedules.find({}, {"_id": 0}).sort("scheduled_datetime", 1).to_list(1000)
+    return schedules
+
+@api_router.delete("/schedules/{schedule_id}")
+async def delete_schedule(schedule_id: str, username: str = Depends(verify_token)):
+    result = await db.schedules.delete_one({"id": schedule_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    return {"message": "Schedule deleted"}
+
 # Serve uploaded files with proper CORS headers via /api/ prefix
 @api_router.head("/uploads/audio/{filename}")
 @api_router.get("/uploads/audio/{filename}")
