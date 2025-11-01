@@ -320,15 +320,46 @@ const AdminDashboard = () => {
   const handleCreateEvent = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${API}/events`, eventForm, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      toast.success("Event created!");
+      if (editingEvent) {
+        // Update existing event
+        await axios.put(`${API}/events/${editingEvent.id}`, eventForm, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        toast.success("Event updated!");
+        setEditingEvent(null);
+      } else {
+        // Create new event
+        await axios.post(`${API}/events`, eventForm, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        toast.success("Event created!");
+      }
       setEventForm({ title: "", description: "", date: "", time: "", location: "", price: "", image_url: "", is_popular: false });
       fetchData(token);
     } catch (error) {
-      toast.error("Failed to create event");
+      toast.error(editingEvent ? "Failed to update event" : "Failed to create event");
     }
+  };
+
+  const handleEditEvent = (event) => {
+    setEditingEvent(event);
+    setEventForm({
+      title: event.title,
+      description: event.description,
+      date: event.date,
+      time: event.time,
+      location: event.location,
+      price: event.price,
+      image_url: event.image_url || "",
+      is_popular: event.is_popular
+    });
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCancelEventEdit = () => {
+    setEditingEvent(null);
+    setEventForm({ title: "", description: "", date: "", time: "", location: "", price: "", image_url: "", is_popular: false });
   };
 
   const handleDeleteEvent = async (eventId) => {
