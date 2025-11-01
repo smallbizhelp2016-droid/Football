@@ -141,12 +141,18 @@ const AdminDashboard = () => {
 
   const handleCreateDJSet = async (e) => {
     e.preventDefault();
+    
+    if (!djSetForm.audio_url && !djSetForm.audio_data) {
+      toast.error("Please upload an audio file or provide an audio URL");
+      return;
+    }
+    
     try {
       await axios.post(`${API}/dj-sets`, djSetForm, {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success("DJ Set created!");
-      setDjSetForm({ title: "", dj_name: "", description: "", genre: "", duration: "", artwork_url: "", audio_data: "" });
+      setDjSetForm({ title: "", dj_name: "", description: "", genre: "", duration: "", artwork_url: "", audio_data: "", audio_url: "" });
       fetchData(token);
     } catch (error) {
       toast.error("Failed to create DJ set");
