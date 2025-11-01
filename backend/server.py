@@ -267,10 +267,77 @@ async def update_dj_set(set_id: str, dj_set: DJSetCreate, username: str = Depend
 
 @api_router.delete("/dj-sets/{set_id}")
 async def delete_dj_set(set_id: str, username: str = Depends(verify_token)):
-    result = await db.dj_sets.delete_one({"id": set_id})
-    if result.deleted_count == 0:
+    # Get DJ set to find audio file
+    dj_set = await db.dj_sets.find_one({"id": set_id}, {"_id": 0})
+    if not dj_set:
         raise HTTPException(status_code=404, detail="DJ set not found")
-    return {"message": "DJ set deleted"}
+    
+    # Delete associated audio file if it exists
+    if dj_set.get('audio_url') and '/api/uploads/audio/' in dj_set['audio_url']:
+        filename = dj_set['audio_url'].split('/')[-1]
+        file_path = AUDIO_DIR / filename
+        if file_path.exists():
+            file_path.unlink()
+            logger.info(f"Deleted audio file: {filename}")
+    
+    # Delete from database
+    result = await db.dj_sets.delete_one({"id": set_id})
+    return {"message": "DJ set and audio file deleted"}
+
+@api_router.delete("/dj-sets/{set_id}/audio")
+async def delete_dj_set_audio(set_id: str, username: str = Depends(verify_token)):
+    """Delete only the audio file, keep the DJ set metadata"""
+    dj_set = await db.dj_sets.find_one({"id": set_id}, {"_id": 0})
+    if not dj_set:
+        raise HTTPException(status_code=404, detail="DJ set not found")
+    
+    # Delete audio file if it exists
+    if dj_set.get('audio_url') and '/api/uploads/audio/' in dj_set['audio_url']:
+        filename = dj_set['audio_url'].split('/')[-1]
+        file_path = AUDIO_DIR / filename
+        if file_path.exists():
+            file_path.unlink()
+            logger.info(f"Deleted audio file: {filename}")
+            
+            # Update database to remove audio reference
+            await db.dj_sets.update_one(
+                {"id": set_id},
+                {"$set": {"audio_url": None, "audio_data": None}}
+            )
+            return {"message": "Audio file deleted, DJ set metadata preserved"}
+    
+    return {"message": "No audio file to delete"}
+
+@api_router.get("/storage-stats")
+async def get_storage_stats(username: str = Depends(verify_token)):
+    """Get disk usage statistics"""
+    total_size = 0
+    audio_files = []
+    
+    # Calculate audio files
+    for file_path in AUDIO_DIR.glob("*"):
+        if file_path.is_file():
+            size = file_path.stat().st_size
+            total_size += size
+            audio_files.append({
+                "filename": file_path.name,
+                "size_bytes": size,
+                "size_mb": round(size / (1024 * 1024), 2)
+            })
+    
+    # Calculate artwork files
+    artwork_size = 0
+    for file_path in ARTWORK_DIR.glob("*"):
+        if file_path.is_file():
+            artwork_size += file_path.stat().st_size
+    
+    return {
+        "audio_total_mb": round(total_size / (1024 * 1024), 2),
+        "artwork_total_mb": round(artwork_size / (1024 * 1024), 2),
+        "total_mb": round((total_size + artwork_size) / (1024 * 1024), 2),
+        "audio_files_count": len(audio_files),
+        "audio_files": audio_files
+    }
 
 # Now Playing
 @api_router.post("/now-playing")
