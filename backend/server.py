@@ -324,8 +324,6 @@ async def delete_event(event_id: str, username: str = Depends(verify_token)):
         raise HTTPException(status_code=404, detail="Event not found")
     return {"message": "Event deleted"}
 
-app.include_router(api_router)
-
 # Serve uploaded files with proper CORS headers via /api/ prefix
 @api_router.head("/uploads/audio/{filename}")
 @api_router.get("/uploads/audio/{filename}")
@@ -361,6 +359,8 @@ async def serve_artwork(filename: str):
             "Cross-Origin-Resource-Policy": "cross-origin"
         }
     )
+
+app.include_router(api_router)
 
 # Add CORS middleware
 app.add_middleware(
