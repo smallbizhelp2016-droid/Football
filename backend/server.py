@@ -120,6 +120,20 @@ class EventCreate(BaseModel):
     image_url: Optional[str] = None
     is_popular: bool = False
 
+class Schedule(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    dj_set_id: str
+    dj_set_title: str
+    dj_set_dj_name: str
+    scheduled_datetime: str  # ISO format with UK timezone
+    is_played: bool = False
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class ScheduleCreate(BaseModel):
+    dj_set_id: str
+    scheduled_datetime: str  # ISO format
+
 # Auth functions
 def create_token(username: str) -> str:
     payload = {
