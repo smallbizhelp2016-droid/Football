@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,12 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
+import base64
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +22,207 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
 
+JWT_SECRET = os.environ.get('JWT_SECRET', 'ceol-ti-radio-secret-key-change-in-production')
+JWT_ALGORITHM = 'HS256'
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Models
+class AdminLogin(BaseModel):
+    username: str
+    password: str
+
+class AdminResponse(BaseModel):
+    token: str
+    username: str
+
+class DJSet(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    title: str
+    dj_name: str
+    description: str
+    genre: str
+    duration: str
+    artwork_url: Optional[str] = None
+    audio_data: Optional[str] = None  # Base64 encoded audio
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    is_active: bool = False
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class DJSetCreate(BaseModel):
+    title: str
+    dj_name: str
+    description: str
+    genre: str
+    duration: str
+    artwork_url: Optional[str] = None
+    audio_data: Optional[str] = None
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class NowPlaying(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    dj_set_id: str
+    title: str
+    dj_name: str
+    description: str
+    artwork_url: Optional[str] = None
+    audio_data: Optional[str] = None
+    status: str = "ON AIR"
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class ChatMessage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    username: str
+    message: str
+    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class ChatMessageCreate(BaseModel):
+    username: str
+    message: str
+
+class Event(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: str
+    date: str
+    time: str
+    location: str
+    price: str
+    image_url: Optional[str] = None
+    is_popular: bool = False
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class EventCreate(BaseModel):
+    title: str
+    description: str
+    date: str
+    time: str
+    location: str
+    price: str
+    image_url: Optional[str] = None
+    is_popular: bool = False
+
+# Auth functions
+def create_token(username: str) -> str:
+    payload = {
+        'sub': username,
+        'exp': datetime.now(timezone.utc) + timedelta(days=7)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload['sub']
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+# Routes
+@api_router.post("/auth/login", response_model=AdminResponse)
+async def login(credentials: AdminLogin):
+    admin_user = os.environ.get('ADMIN_USERNAME', 'admin')
+    admin_pass = os.environ.get('ADMIN_PASSWORD', 'admin123')
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    if credentials.username == admin_user and credentials.password == admin_pass:
+        token = create_token(credentials.username)
+        return AdminResponse(token=token, username=credentials.username)
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+# DJ Sets
+@api_router.post("/dj-sets", response_model=DJSet)
+async def create_dj_set(dj_set: DJSetCreate, username: str = Depends(verify_token)):
+    dj_set_obj = DJSet(**dj_set.model_dump())
+    doc = dj_set_obj.model_dump()
+    await db.dj_sets.insert_one(doc)
+    return dj_set_obj
 
-# Include the router in the main app
+@api_router.get("/dj-sets", response_model=List[DJSet])
+async def get_dj_sets():
+    sets = await db.dj_sets.find({}, {"_id": 0}).to_list(1000)
+    return sets
+
+@api_router.get("/dj-sets/{set_id}", response_model=DJSet)
+async def get_dj_set(set_id: str):
+    dj_set = await db.dj_sets.find_one({"id": set_id}, {"_id": 0})
+    if not dj_set:
+        raise HTTPException(status_code=404, detail="DJ set not found")
+    return dj_set
+
+@api_router.delete("/dj-sets/{set_id}")
+async def delete_dj_set(set_id: str, username: str = Depends(verify_token)):
+    result = await db.dj_sets.delete_one({"id": set_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="DJ set not found")
+    return {"message": "DJ set deleted"}
+
+# Now Playing
+@api_router.post("/now-playing")
+async def set_now_playing(dj_set_id: str, username: str = Depends(verify_token)):
+    dj_set = await db.dj_sets.find_one({"id": dj_set_id}, {"_id": 0})
+    if not dj_set:
+        raise HTTPException(status_code=404, detail="DJ set not found")
+    
+    # Clear previous now playing
+    await db.now_playing.delete_many({})
+    
+    now_playing = NowPlaying(
+        dj_set_id=dj_set_id,
+        title=dj_set['title'],
+        dj_name=dj_set['dj_name'],
+        description=dj_set['description'],
+        artwork_url=dj_set.get('artwork_url'),
+        audio_data=dj_set.get('audio_data')
+    )
+    
+    doc = now_playing.model_dump()
+    await db.now_playing.insert_one(doc)
+    return now_playing
+
+@api_router.get("/now-playing", response_model=Optional[NowPlaying])
+async def get_now_playing():
+    now_playing = await db.now_playing.find_one({}, {"_id": 0})
+    return now_playing
+
+# Chat
+@api_router.post("/chat", response_model=ChatMessage)
+async def send_message(message: ChatMessageCreate):
+    chat_msg = ChatMessage(**message.model_dump())
+    doc = chat_msg.model_dump()
+    await db.chat_messages.insert_one(doc)
+    return chat_msg
+
+@api_router.get("/chat", response_model=List[ChatMessage])
+async def get_messages():
+    messages = await db.chat_messages.find({}, {"_id": 0}).sort("timestamp", -1).limit(50).to_list(50)
+    return list(reversed(messages))
+
+# Events
+@api_router.post("/events", response_model=Event)
+async def create_event(event: EventCreate, username: str = Depends(verify_token)):
+    event_obj = Event(**event.model_dump())
+    doc = event_obj.model_dump()
+    await db.events.insert_one(doc)
+    return event_obj
+
+@api_router.get("/events", response_model=List[Event])
+async def get_events():
+    events = await db.events.find({}, {"_id": 0}).to_list(1000)
+    return events
+
+@api_router.delete("/events/{event_id}")
+async def delete_event(event_id: str, username: str = Depends(verify_token)):
+    result = await db.events.delete_one({"id": event_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return {"message": "Event deleted"}
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +233,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'

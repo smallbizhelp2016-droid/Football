@@ -1,0 +1,417 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Radio, Upload, Trash2, Play, ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const AdminDashboard = () => {
+  const navigate = useNavigate();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [token, setToken] = useState(null);
+
+  const [djSets, setDjSets] = useState([]);
+  const [events, setEvents] = useState([]);
+
+  // DJ Set Form
+  const [djSetForm, setDjSetForm] = useState({
+    title: "",
+    dj_name: "",
+    description: "",
+    genre: "",
+    duration: "",
+    artwork_url: "",
+    audio_data: ""
+  });
+
+  // Event Form
+  const [eventForm, setEventForm] = useState({
+    title: "",
+    description: "",
+    date: "",
+    time: "",
+    location: "",
+    price: "",
+    image_url: "",
+    is_popular: false
+  });
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem('admin_token');
+    if (savedToken) {
+      setToken(savedToken);
+      setIsAuthenticated(true);
+      fetchData(savedToken);
+    }
+  }, []);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post(`${API}/auth/login`, { username, password });
+      const { token: newToken } = response.data;
+      setToken(newToken);
+      setIsAuthenticated(true);
+      localStorage.setItem('admin_token', newToken);
+      toast.success("Login successful!");
+      fetchData(newToken);
+    } catch (error) {
+      toast.error("Invalid credentials");
+    }
+  };
+
+  const handleLogout = () => {
+    setToken(null);
+    setIsAuthenticated(false);
+    localStorage.removeItem('admin_token');
+    toast.success("Logged out");
+  };
+
+  const fetchData = async (authToken) => {
+    try {
+      const [setsRes, eventsRes] = await Promise.all([
+        axios.get(`${API}/dj-sets`),
+        axios.get(`${API}/events`)
+      ]);
+      setDjSets(setsRes.data);
+      setEvents(eventsRes.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  const handleFileUpload = (e, type) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (type === 'audio') {
+        setDjSetForm({ ...djSetForm, audio_data: reader.result });
+        toast.success("Audio file loaded");
+      } else if (type === 'artwork') {
+        setDjSetForm({ ...djSetForm, artwork_url: reader.result });
+        toast.success("Artwork loaded");
+      } else if (type === 'event-image') {
+        setEventForm({ ...eventForm, image_url: reader.result });
+        toast.success("Event image loaded");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleCreateDJSet = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post(`${API}/dj-sets`, djSetForm, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("DJ Set created!");
+      setDjSetForm({ title: "", dj_name: "", description: "", genre: "", duration: "", artwork_url: "", audio_data: "" });
+      fetchData(token);
+    } catch (error) {
+      toast.error("Failed to create DJ set");
+    }
+  };
+
+  const handleSetNowPlaying = async (djSetId) => {
+    try {
+      await axios.post(`${API}/now-playing?dj_set_id=${djSetId}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Now playing updated!");
+    } catch (error) {
+      toast.error("Failed to set now playing");
+    }
+  };
+
+  const handleDeleteDJSet = async (djSetId) => {
+    try {
+      await axios.delete(`${API}/dj-sets/${djSetId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("DJ Set deleted");
+      fetchData(token);
+    } catch (error) {
+      toast.error("Failed to delete DJ set");
+    }
+  };
+
+  const handleCreateEvent = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post(`${API}/events`, eventForm, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Event created!");
+      setEventForm({ title: "", description: "", date: "", time: "", location: "", price: "", image_url: "", is_popular: false });
+      fetchData(token);
+    } catch (error) {
+      toast.error("Failed to create event");
+    }
+  };
+
+  const handleDeleteEvent = async (eventId) => {
+    try {
+      await axios.delete(`${API}/events/${eventId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Event deleted");
+      fetchData(token);
+    } catch (error) {
+      toast.error("Failed to delete event");
+    }
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#0f1419] via-[#1a1f2e] to-[#0f1419] flex items-center justify-center p-6" data-testid="admin-login-page">
+        <Card className="w-full max-w-md bg-white/5 border-white/10 backdrop-blur-lg">
+          <CardHeader>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#ff6b35] to-[#ffa94d] flex items-center justify-center">
+                <Radio className="w-6 h-6 text-white" />
+              </div>
+              <CardTitle className="text-2xl text-white">Admin Login</CardTitle>
+            </div>
+            <CardDescription className="text-white/60">Login to manage Ceol Tí Radio Live</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <Label htmlFor="username" className="text-white/80">Username</Label>
+                <Input
+                  id="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="bg-white/5 border-white/10 text-white"
+                  required
+                  data-testid="admin-username-input"
+                />
+              </div>
+              <div>
+                <Label htmlFor="password" className="text-white/80">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-white/5 border-white/10 text-white"
+                  required
+                  data-testid="admin-password-input"
+                />
+              </div>
+              <Button type="submit" className="w-full bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] hover:from-[#ff7640] hover:to-[#ffb35d]" data-testid="admin-login-submit">
+                Login
+              </Button>
+              <Button type="button" onClick={() => navigate('/')} variant="ghost" className="w-full text-white/70 hover:text-white">
+                Back to Home
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#0f1419] via-[#1a1f2e] to-[#0f1419]" data-testid="admin-dashboard">
+      {/* Header */}
+      <div className="glass border-b border-white/5 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <Button onClick={() => navigate('/')} variant="ghost" size="icon" className="text-white/70 hover:text-white">
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#ff6b35] to-[#ffa94d] flex items-center justify-center">
+                <Radio className="w-6 h-6 text-white" />
+              </div>
+              <h1 className="text-xl font-bold gradient-text">Admin Dashboard</h1>
+            </div>
+          </div>
+          <Button onClick={handleLogout} variant="outline" className="border-[#ff6b35] text-[#ff6b35] hover:bg-[#ff6b35] hover:text-white" data-testid="admin-logout-btn">
+            Logout
+          </Button>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <Tabs defaultValue="dj-sets" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-white/5 border border-white/10">
+            <TabsTrigger value="dj-sets" className="data-[state=active]:bg-[#ff6b35]" data-testid="dj-sets-tab">DJ Sets</TabsTrigger>
+            <TabsTrigger value="events" className="data-[state=active]:bg-[#ff6b35]" data-testid="events-tab">Events</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="dj-sets" className="space-y-6 mt-6">
+            {/* Create DJ Set */}
+            <Card className="bg-white/5 border-white/10 backdrop-blur-lg">
+              <CardHeader>
+                <CardTitle className="text-white">Upload DJ Set</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleCreateDJSet} className="space-y-4">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white/80">Title</Label>
+                      <Input value={djSetForm.title} onChange={(e) => setDjSetForm({...djSetForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white" required data-testid="djset-title-input" />
+                    </div>
+                    <div>
+                      <Label className="text-white/80">DJ Name</Label>
+                      <Input value={djSetForm.dj_name} onChange={(e) => setDjSetForm({...djSetForm, dj_name: e.target.value})} className="bg-white/5 border-white/10 text-white" required data-testid="djset-dj-input" />
+                    </div>
+                    <div>
+                      <Label className="text-white/80">Genre</Label>
+                      <Input value={djSetForm.genre} onChange={(e) => setDjSetForm({...djSetForm, genre: e.target.value})} className="bg-white/5 border-white/10 text-white" required data-testid="djset-genre-input" />
+                    </div>
+                    <div>
+                      <Label className="text-white/80">Duration</Label>
+                      <Input value={djSetForm.duration} onChange={(e) => setDjSetForm({...djSetForm, duration: e.target.value})} placeholder="e.g. 1:30:00" className="bg-white/5 border-white/10 text-white" required data-testid="djset-duration-input" />
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-white/80">Description</Label>
+                    <Textarea value={djSetForm.description} onChange={(e) => setDjSetForm({...djSetForm, description: e.target.value})} className="bg-white/5 border-white/10 text-white" rows={3} required data-testid="djset-description-input" />
+                  </div>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white/80">Artwork Image</Label>
+                      <Input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, 'artwork')} className="bg-white/5 border-white/10 text-white" data-testid="djset-artwork-input" />
+                    </div>
+                    <div>
+                      <Label className="text-white/80">Audio File</Label>
+                      <Input type="file" accept="audio/*" onChange={(e) => handleFileUpload(e, 'audio')} className="bg-white/5 border-white/10 text-white" data-testid="djset-audio-input" />
+                    </div>
+                  </div>
+                  <Button type="submit" className="bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] hover:from-[#ff7640] hover:to-[#ffb35d]" data-testid="create-djset-btn">
+                    <Upload className="w-4 h-4 mr-2" />
+                    Upload DJ Set
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* DJ Sets List */}
+            <Card className="bg-white/5 border-white/10 backdrop-blur-lg">
+              <CardHeader>
+                <CardTitle className="text-white">Manage DJ Sets ({djSets.length})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {djSets.map((set) => (
+                    <div key={set.id} className="flex items-center justify-between p-4 bg-white/5 rounded-lg" data-testid="djset-item">
+                      <div className="flex-1">
+                        <h4 className="text-white font-semibold">{set.title}</h4>
+                        <p className="text-white/60 text-sm">{set.dj_name} • {set.genre} • {set.duration}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button size="sm" onClick={() => handleSetNowPlaying(set.id)} className="bg-[#ff6b35] hover:bg-[#ff7640]" data-testid="set-now-playing-btn">
+                          <Play className="w-4 h-4 mr-1" />
+                          Play Now
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => handleDeleteDJSet(set.id)} data-testid="delete-djset-btn">
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  {djSets.length === 0 && (
+                    <p className="text-white/50 text-center py-8">No DJ sets uploaded yet</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="events" className="space-y-6 mt-6">
+            {/* Create Event */}
+            <Card className="bg-white/5 border-white/10 backdrop-blur-lg">
+              <CardHeader>
+                <CardTitle className="text-white">Create Event</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleCreateEvent} className="space-y-4">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white/80">Event Title</Label>
+                      <Input value={eventForm.title} onChange={(e) => setEventForm({...eventForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white" required data-testid="event-title-input" />
+                    </div>
+                    <div>
+                      <Label className="text-white/80">Location</Label>
+                      <Input value={eventForm.location} onChange={(e) => setEventForm({...eventForm, location: e.target.value})} className="bg-white/5 border-white/10 text-white" required data-testid="event-location-input" />
+                    </div>
+                    <div>
+                      <Label className="text-white/80">Date</Label>
+                      <Input value={eventForm.date} onChange={(e) => setEventForm({...eventForm, date: e.target.value})} placeholder="e.g. 29th December" className="bg-white/5 border-white/10 text-white" required data-testid="event-date-input" />
+                    </div>
+                    <div>
+                      <Label className="text-white/80">Time</Label>
+                      <Input value={eventForm.time} onChange={(e) => setEventForm({...eventForm, time: e.target.value})} placeholder="e.g. 7:00 PM - 2:00 AM" className="bg-white/5 border-white/10 text-white" required data-testid="event-time-input" />
+                    </div>
+                    <div>
+                      <Label className="text-white/80">Price</Label>
+                      <Input value={eventForm.price} onChange={(e) => setEventForm({...eventForm, price: e.target.value})} placeholder="e.g. €10 - €15" className="bg-white/5 border-white/10 text-white" required data-testid="event-price-input" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input type="checkbox" id="is_popular" checked={eventForm.is_popular} onChange={(e) => setEventForm({...eventForm, is_popular: e.target.checked})} className="w-4 h-4" data-testid="event-popular-checkbox" />
+                      <Label htmlFor="is_popular" className="text-white/80">Mark as Popular</Label>
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-white/80">Description</Label>
+                    <Textarea value={eventForm.description} onChange={(e) => setEventForm({...eventForm, description: e.target.value})} className="bg-white/5 border-white/10 text-white" rows={3} required data-testid="event-description-input" />
+                  </div>
+                  <div>
+                    <Label className="text-white/80">Event Image</Label>
+                    <Input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, 'event-image')} className="bg-white/5 border-white/10 text-white" data-testid="event-image-input" />
+                  </div>
+                  <Button type="submit" className="bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] hover:from-[#ff7640] hover:to-[#ffb35d]" data-testid="create-event-btn">
+                    <Upload className="w-4 h-4 mr-2" />
+                    Create Event
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* Events List */}
+            <Card className="bg-white/5 border-white/10 backdrop-blur-lg">
+              <CardHeader>
+                <CardTitle className="text-white">Manage Events ({events.length})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {events.map((event) => (
+                    <div key={event.id} className="flex items-center justify-between p-4 bg-white/5 rounded-lg" data-testid="event-item">
+                      <div className="flex-1">
+                        <h4 className="text-white font-semibold">{event.title}</h4>
+                        <p className="text-white/60 text-sm">{event.date} • {event.time} • {event.location}</p>
+                      </div>
+                      <Button size="sm" variant="destructive" onClick={() => handleDeleteEvent(event.id)} data-testid="delete-event-btn">
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  {events.length === 0 && (
+                    <p className="text-white/50 text-center py-8">No events created yet</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;
