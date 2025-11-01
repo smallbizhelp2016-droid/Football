@@ -794,12 +794,36 @@ const AdminDashboard = () => {
                   {events.map((event) => (
                     <div key={event.id} className="flex items-center justify-between p-4 bg-white/5 rounded-lg" data-testid="event-item">
                       <div className="flex-1">
-                        <h4 className="text-white font-semibold">{event.title}</h4>
+                        <div className="flex items-center gap-2">
+                          <h4 className="text-white font-semibold">{event.title}</h4>
+                          {event.is_popular && (
+                            <span className="px-2 py-1 bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] text-white text-xs rounded-full font-semibold">
+                              Popular
+                            </span>
+                          )}
+                        </div>
                         <p className="text-white/60 text-sm">{event.date} • {event.time} • {event.location}</p>
+                        <p className="text-[#ff6b35] text-xs mt-1">{event.price}</p>
                       </div>
-                      <Button size="sm" variant="destructive" onClick={() => handleDeleteEvent(event.id)} data-testid="delete-event-btn">
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm" 
+                          onClick={() => handleEditEvent(event)}
+                          variant="outline"
+                          className="border-[#ff6b35]/50 text-[#ff6b35] hover:bg-[#ff6b35] hover:text-white"
+                          data-testid="edit-event-btn"
+                        >
+                          Edit
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="destructive" 
+                          onClick={() => handleDeleteEvent(event.id)} 
+                          data-testid="delete-event-btn"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
                   ))}
                   {events.length === 0 && (
