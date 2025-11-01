@@ -281,6 +281,29 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleDeleteAudioFile = async (setId, setTitle) => {
+    if (!window.confirm(`Delete audio file for "${setTitle}"?\n\nThis will free up disk space but the DJ set entry will remain (you can re-upload audio later).`)) {
+      return;
+    }
+
+    try {
+      await axios.delete(`${API}/dj-sets/${setId}/audio`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Audio file deleted, DJ set entry preserved");
+      fetchData(token);
+    } catch (error) {
+      toast.error("Failed to delete audio file");
+    }
+  };
+
+  const getFileSize = (audioUrl) => {
+    if (!audioUrl || !storageStats) return null;
+    const filename = audioUrl.split('/').pop();
+    const fileInfo = storageStats.audio_files?.find(f => f.filename === filename);
+    return fileInfo ? fileInfo.size_mb : null;
+  };
+
   const handleDeleteDJSet = async (djSetId) => {
     try {
       await axios.delete(`${API}/dj-sets/${djSetId}`, {
