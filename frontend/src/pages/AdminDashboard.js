@@ -111,7 +111,8 @@ const AdminDashboard = () => {
             'Content-Type': 'multipart/form-data'
           }
         });
-        const fullUrl = `${BACKEND_URL}${response.data.audio_url}`;
+        // Use /api/ prefix for proper ingress routing
+        const fullUrl = `${BACKEND_URL}/api${response.data.audio_url}`;
         setDjSetForm({ ...djSetForm, audio_url: fullUrl, audio_data: "" });
         toast.success("Audio file uploaded successfully!");
       } else if (type === 'artwork') {
@@ -122,7 +123,7 @@ const AdminDashboard = () => {
             'Content-Type': 'multipart/form-data'
           }
         });
-        const fullUrl = `${BACKEND_URL}${response.data.artwork_url}`;
+        const fullUrl = `${BACKEND_URL}/api${response.data.artwork_url}`;
         setDjSetForm({ ...djSetForm, artwork_url: fullUrl });
         toast.success("Artwork uploaded successfully!");
       } else if (type === 'event-image') {
@@ -133,7 +134,7 @@ const AdminDashboard = () => {
             'Content-Type': 'multipart/form-data'
           }
         });
-        const fullUrl = `${BACKEND_URL}${response.data.artwork_url}`;
+        const fullUrl = `${BACKEND_URL}/api${response.data.artwork_url}`;
         setEventForm({ ...eventForm, image_url: fullUrl });
         toast.success("Event image uploaded successfully!");
       }
