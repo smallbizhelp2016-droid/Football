@@ -306,6 +306,81 @@ const Player = () => {
             </p>
           </div>
         </div>
+
+        {/* Upcoming Events Section */}
+        {events.length > 0 && (
+          <div className="mt-12" data-testid="events-section">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold text-white mb-2 flex items-center justify-center gap-2">
+                <Calendar className="w-8 h-8 text-[#ff6b35]" />
+                Upcoming Events
+              </h2>
+              <p className="text-white/60">Don't miss out on our special shows and DJ sets</p>
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {events.slice(0, 6).map((event) => (
+                <div
+                  key={event.id}
+                  className="glass rounded-2xl overflow-hidden card-hover"
+                  data-testid="event-card-player"
+                >
+                  {/* Event Image */}
+                  <div className="relative h-48 bg-gradient-to-br from-[#ff6b35]/20 to-[#ffa94d]/20 flex items-center justify-center">
+                    {event.image_url ? (
+                      <img src={event.image_url} alt={event.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <Radio className="w-16 h-16 text-[#ff6b35]" />
+                    )}
+                    {event.is_popular && (
+                      <div className="absolute top-3 left-3 bg-gradient-to-r from-[#ff6b35] to-[#ffa94d] text-white px-3 py-1 rounded-full text-xs font-semibold">
+                        Popular
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Event Details */}
+                  <div className="p-5 space-y-3">
+                    <h3 className="text-xl font-bold text-white">{event.title}</h3>
+                    <p className="text-white/70 text-sm line-clamp-2">{event.description}</p>
+
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2 text-white/60">
+                        <Calendar className="w-4 h-4 text-[#ff6b35]" />
+                        <span>{event.date}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-white/60">
+                        <Clock className="w-4 h-4 text-[#ff6b35]" />
+                        <span>{event.time}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-white/60">
+                        <MapPin className="w-4 h-4 text-[#ff6b35]" />
+                        <span>{event.location}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-[#ff6b35] font-semibold">
+                        <Tag className="w-4 h-4" />
+                        <span>{event.price}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {events.length > 6 && (
+              <div className="text-center mt-8">
+                <Button
+                  onClick={() => navigate('/events')}
+                  variant="outline"
+                  className="border-2 border-[#ff6b35] text-[#ff6b35] hover:bg-[#ff6b35] hover:text-white px-6 py-3 rounded-full font-semibold"
+                  data-testid="view-all-events-btn"
+                >
+                  View All Events
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
