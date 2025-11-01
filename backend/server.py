@@ -219,6 +219,36 @@ async def get_dj_set(set_id: str):
         raise HTTPException(status_code=404, detail="DJ set not found")
     return dj_set
 
+@api_router.put("/dj-sets/{set_id}", response_model=DJSet)
+async def update_dj_set(set_id: str, dj_set: DJSetCreate, username: str = Depends(verify_token)):
+    existing = await db.dj_sets.find_one({"id": set_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="DJ set not found")
+    
+    # Update with new data
+    update_data = dj_set.model_dump()
+    update_data["id"] = set_id
+    update_data["created_at"] = existing.get("created_at")
+    
+    await db.dj_sets.replace_one({"id": set_id}, update_data)
+    
+    # Update now playing if this set is currently playing
+    now_playing = await db.now_playing.find_one({}, {"_id": 0})
+    if now_playing and now_playing.get("dj_set_id") == set_id:
+        await db.now_playing.update_one(
+            {"dj_set_id": set_id},
+            {"$set": {
+                "title": update_data["title"],
+                "dj_name": update_data["dj_name"],
+                "description": update_data["description"],
+                "artwork_url": update_data.get("artwork_url"),
+                "audio_data": update_data.get("audio_data"),
+                "audio_url": update_data.get("audio_url")
+            }}
+        )
+    
+    return DJSet(**update_data)
+
 @api_router.delete("/dj-sets/{set_id}")
 async def delete_dj_set(set_id: str, username: str = Depends(verify_token)):
     result = await db.dj_sets.delete_one({"id": set_id})
