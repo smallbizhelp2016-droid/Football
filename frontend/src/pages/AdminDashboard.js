@@ -682,6 +682,55 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Schedule Modal */}
+        <Dialog open={showScheduleModal} onOpenChange={setShowScheduleModal}>
+          <DialogContent className="bg-[#1a1f2e] border-white/10">
+            <DialogHeader>
+              <DialogTitle className="text-white flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-blue-400" />
+                Schedule DJ Set
+              </DialogTitle>
+              <DialogDescription className="text-white/60">
+                {schedulingSet && `${schedulingSet.dj_name} - ${schedulingSet.title}`}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 mt-4">
+              <div>
+                <Label className="text-white/80 mb-2 block">Select Date & Time (UK London Time)</Label>
+                <Input 
+                  type="datetime-local"
+                  value={scheduleDateTime}
+                  onChange={(e) => setScheduleDateTime(e.target.value)}
+                  className="bg-white/5 border-white/10 text-white"
+                  data-testid="schedule-datetime-input"
+                />
+                <p className="text-xs text-white/40 mt-2">
+                  <Clock className="w-3 h-3 inline mr-1" />
+                  All times are in UK (London) timezone
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button 
+                  onClick={handleCreateSchedule}
+                  className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+                  data-testid="confirm-schedule-btn"
+                >
+                  <Calendar className="w-4 h-4 mr-2" />
+                  Confirm Schedule
+                </Button>
+                <Button 
+                  onClick={() => setShowScheduleModal(false)}
+                  variant="outline"
+                  className="border-white/20 text-white/70 hover:bg-white/10"
+                  data-testid="cancel-schedule-btn"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
