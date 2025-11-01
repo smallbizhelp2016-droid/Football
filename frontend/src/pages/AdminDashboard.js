@@ -324,10 +324,17 @@ const AdminDashboard = () => {
           </TabsList>
 
           <TabsContent value="dj-sets" className="space-y-6 mt-6">
-            {/* Create DJ Set */}
+            {/* Create/Edit DJ Set */}
             <Card className="bg-white/5 border-white/10 backdrop-blur-lg">
               <CardHeader>
-                <CardTitle className="text-white">Upload DJ Set</CardTitle>
+                <CardTitle className="text-white">
+                  {editingDJSet ? "Edit DJ Set" : "Upload DJ Set"}
+                </CardTitle>
+                {editingDJSet && (
+                  <CardDescription className="text-white/60">
+                    Editing: {editingDJSet.title}
+                  </CardDescription>
+                )}
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleCreateDJSet} className="space-y-4">
