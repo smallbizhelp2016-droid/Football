@@ -604,9 +604,16 @@ const AdminDashboard = () => {
                             )}
                           </div>
                           <p className="text-white/60 text-sm">{set.dj_name} • {set.genre} • {set.duration}</p>
-                          <p className="text-white/40 text-xs mt-1">
-                            {set.audio_url ? '🔗 URL' : set.audio_data ? '📁 Uploaded' : '❌ No audio'}
-                          </p>
+                          <div className="flex items-center gap-3 mt-1">
+                            <p className="text-white/40 text-xs">
+                              {set.audio_url && set.audio_url.includes('/api/uploads/') ? '📁 Uploaded' : set.audio_url ? '🔗 External URL' : set.audio_data ? '📁 Uploaded' : '❌ No audio'}
+                            </p>
+                            {getFileSize(set.audio_url) && (
+                              <span className="text-green-400 text-xs font-semibold">
+                                💾 {getFileSize(set.audio_url)} MB
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <div className="flex gap-2">
                           <Button 
