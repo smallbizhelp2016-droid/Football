@@ -721,10 +721,17 @@ const AdminDashboard = () => {
           </TabsContent>
 
           <TabsContent value="events" className="space-y-6 mt-6">
-            {/* Create Event */}
+            {/* Create/Edit Event */}
             <Card className="bg-white/5 border-white/10 backdrop-blur-lg">
               <CardHeader>
-                <CardTitle className="text-white">Create Event</CardTitle>
+                <CardTitle className="text-white">
+                  {editingEvent ? "Edit Event" : "Create Event"}
+                </CardTitle>
+                {editingEvent && (
+                  <CardDescription className="text-white/60">
+                    Editing: {editingEvent.title}
+                  </CardDescription>
+                )}
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleCreateEvent} className="space-y-4">
