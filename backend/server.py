@@ -280,6 +280,12 @@ async def set_now_playing(dj_set_id: str, username: str = Depends(verify_token))
     await db.now_playing.insert_one(doc)
     return now_playing
 
+@api_router.delete("/now-playing")
+async def stop_now_playing(username: str = Depends(verify_token)):
+    """Stop/clear the currently playing DJ set"""
+    await db.now_playing.delete_many({})
+    return {"message": "Now playing stopped"}
+
 @api_router.get("/now-playing", response_model=Optional[NowPlaying])
 async def get_now_playing():
     now_playing = await db.now_playing.find_one({}, {"_id": 0})
