@@ -541,6 +541,40 @@ const AdminDashboard = () => {
               </CardContent>
             </Card>
 
+            {/* Storage Stats */}
+            {storageStats && (
+              <Card className="bg-white/5 border-white/10 backdrop-blur-lg mb-6">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <HardDrive className="w-5 h-5 text-green-400" />
+                    Disk Space Usage
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div className="p-4 bg-white/5 rounded-lg">
+                      <FileAudio className="w-6 h-6 text-[#ff6b35] mx-auto mb-2" />
+                      <p className="text-2xl font-bold text-white">{storageStats.audio_total_mb} MB</p>
+                      <p className="text-xs text-white/60">Audio Files</p>
+                    </div>
+                    <div className="p-4 bg-white/5 rounded-lg">
+                      <Upload className="w-6 h-6 text-blue-400 mx-auto mb-2" />
+                      <p className="text-2xl font-bold text-white">{storageStats.artwork_total_mb} MB</p>
+                      <p className="text-xs text-white/60">Artwork</p>
+                    </div>
+                    <div className="p-4 bg-white/5 rounded-lg">
+                      <HardDrive className="w-6 h-6 text-green-400 mx-auto mb-2" />
+                      <p className="text-2xl font-bold text-white">{storageStats.total_mb} MB</p>
+                      <p className="text-xs text-white/60">Total Storage</p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-white/40 text-center mt-4">
+                    💡 Tip: Delete audio files from old DJ sets to free up space
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
             {/* DJ Sets List */}
             <Card className="bg-white/5 border-white/10 backdrop-blur-lg">
               <CardHeader>
