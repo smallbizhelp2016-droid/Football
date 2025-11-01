@@ -326,7 +326,38 @@ async def delete_event(event_id: str, username: str = Depends(verify_token)):
 
 app.include_router(api_router)
 
-# Add CORS middleware BEFORE mounting static files
+# Serve uploaded files with proper CORS headers
+@app.get("/uploads/audio/{filename}")
+async def serve_audio(filename: str):
+    file_path = AUDIO_DIR / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(
+        path=str(file_path),
+        media_type="audio/mpeg",
+        headers={
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "*",
+            "Access-Control-Allow-Headers": "*",
+            "Cache-Control": "public, max-age=3600"
+        }
+    )
+
+@app.get("/uploads/artwork/{filename}")
+async def serve_artwork(filename: str):
+    file_path = ARTWORK_DIR / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(
+        path=str(file_path),
+        headers={
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "*",
+            "Access-Control-Allow-Headers": "*"
+        }
+    )
+
+# Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -335,9 +366,6 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["*"]
 )
-
-# Mount static files for uploads AFTER CORS middleware
-app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 logging.basicConfig(
     level=logging.INFO,
