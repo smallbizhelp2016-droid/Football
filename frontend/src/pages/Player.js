@@ -211,10 +211,10 @@ const Player = () => {
             </div>
 
             {/* Hidden Audio Element */}
-            {nowPlaying?.audio_data && (
+            {(nowPlaying?.audio_data || nowPlaying?.audio_url) && (
               <audio
                 ref={audioRef}
-                src={nowPlaying.audio_data}
+                src={nowPlaying.audio_url || nowPlaying.audio_data}
                 loop
                 onEnded={() => setIsPlaying(false)}
               />
