@@ -27,6 +27,7 @@ const Player = () => {
   useEffect(() => {
     fetchNowPlaying();
     fetchChatMessages();
+    fetchEvents();
     const interval = setInterval(() => {
       fetchChatMessages();
     }, 3000);
