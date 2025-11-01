@@ -400,6 +400,20 @@ async def get_events():
     events = await db.events.find({}, {"_id": 0}).to_list(1000)
     return events
 
+@api_router.put("/events/{event_id}", response_model=Event)
+async def update_event(event_id: str, event: EventCreate, username: str = Depends(verify_token)):
+    existing = await db.events.find_one({"id": event_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    # Update with new data
+    update_data = event.model_dump()
+    update_data["id"] = event_id
+    update_data["created_at"] = existing.get("created_at")
+    
+    await db.events.replace_one({"id": event_id}, update_data)
+    return Event(**update_data)
+
 @api_router.delete("/events/{event_id}")
 async def delete_event(event_id: str, username: str = Depends(verify_token)):
     result = await db.events.delete_one({"id": event_id})
