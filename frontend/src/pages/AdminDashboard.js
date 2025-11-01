@@ -152,15 +152,46 @@ const AdminDashboard = () => {
     }
     
     try {
-      await axios.post(`${API}/dj-sets`, djSetForm, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      toast.success("DJ Set created!");
+      if (editingDJSet) {
+        // Update existing DJ set
+        await axios.put(`${API}/dj-sets/${editingDJSet.id}`, djSetForm, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        toast.success("DJ Set updated!");
+        setEditingDJSet(null);
+      } else {
+        // Create new DJ set
+        await axios.post(`${API}/dj-sets`, djSetForm, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        toast.success("DJ Set created!");
+      }
       setDjSetForm({ title: "", dj_name: "", description: "", genre: "", duration: "", artwork_url: "", audio_data: "", audio_url: "" });
       fetchData(token);
     } catch (error) {
-      toast.error("Failed to create DJ set");
+      toast.error(editingDJSet ? "Failed to update DJ set" : "Failed to create DJ set");
     }
+  };
+
+  const handleEditDJSet = (set) => {
+    setEditingDJSet(set);
+    setDjSetForm({
+      title: set.title,
+      dj_name: set.dj_name,
+      description: set.description,
+      genre: set.genre,
+      duration: set.duration,
+      artwork_url: set.artwork_url || "",
+      audio_data: set.audio_data || "",
+      audio_url: set.audio_url || ""
+    });
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingDJSet(null);
+    setDjSetForm({ title: "", dj_name: "", description: "", genre: "", duration: "", artwork_url: "", audio_data: "", audio_url: "" });
   };
 
   const handleSetNowPlaying = async (djSetId) => {
