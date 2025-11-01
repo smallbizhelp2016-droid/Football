@@ -161,14 +161,14 @@ const Player = () => {
 
             {/* Now Playing Info */}
             <div className="text-center space-y-2">
-              <h3 className="text-3xl font-bold text-white" data-testid="now-playing-title">
-                {nowPlaying?.title || "Now Playing"}
+              <h3 className="text-3xl font-bold text-white" data-testid="now-playing-dj">
+                {nowPlaying?.dj_name || "DJ Name"}
               </h3>
               <p className="text-xl text-[#ff6b35] font-semibold" data-testid="now-playing-status">
                 Live Stream - {nowPlaying?.status || "ON AIR"}
               </p>
-              <p className="text-lg text-white/70" data-testid="now-playing-dj">
-                {nowPlaying?.dj_name || "DJ Name"}
+              <p className="text-lg text-white/70" data-testid="now-playing-title">
+                {nowPlaying?.title || "Now Playing"}
               </p>
               <p className="text-white/50">{nowPlaying?.description || "Broadcasting the best classics"}</p>
             </div>
