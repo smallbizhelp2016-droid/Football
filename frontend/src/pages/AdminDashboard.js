@@ -510,6 +510,16 @@ const AdminDashboard = () => {
                           >
                             Edit
                           </Button>
+                          <Button 
+                            size="sm" 
+                            onClick={() => handleScheduleClick(set)}
+                            variant="outline"
+                            className="border-blue-500/50 text-blue-400 hover:bg-blue-500 hover:text-white"
+                            data-testid="schedule-djset-btn"
+                          >
+                            <Calendar className="w-4 h-4 mr-1" />
+                            Schedule
+                          </Button>
                           {isPlaying ? (
                             <Button 
                               size="sm" 
