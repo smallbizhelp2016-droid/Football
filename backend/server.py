@@ -423,6 +423,68 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Background scheduler task
+scheduler_task = None
+
+async def check_schedules():
+    """Background task to check and play scheduled DJ sets"""
+    while True:
+        try:
+            # Get current time in UK timezone
+            uk_tz = ZoneInfo("Europe/London")
+            now = datetime.now(uk_tz)
+            
+            # Find schedules that should be playing now (within last minute)
+            schedules = await db.schedules.find({"is_played": False}, {"_id": 0}).to_list(1000)
+            
+            for schedule in schedules:
+                scheduled_dt = datetime.fromisoformat(schedule['scheduled_datetime'])
+                
+                # Check if it's time to play (within last minute)
+                time_diff = (now - scheduled_dt).total_seconds()
+                if 0 <= time_diff <= 60:
+                    # Set this DJ set as now playing
+                    dj_set = await db.dj_sets.find_one({"id": schedule['dj_set_id']}, {"_id": 0})
+                    if dj_set:
+                        # Clear previous now playing
+                        await db.now_playing.delete_many({})
+                        
+                        # Set new now playing
+                        now_playing = NowPlaying(
+                            dj_set_id=schedule['dj_set_id'],
+                            title=dj_set['title'],
+                            dj_name=dj_set['dj_name'],
+                            description=dj_set['description'],
+                            artwork_url=dj_set.get('artwork_url'),
+                            audio_data=dj_set.get('audio_data'),
+                            audio_url=dj_set.get('audio_url')
+                        )
+                        doc = now_playing.model_dump()
+                        await db.now_playing.insert_one(doc)
+                        
+                        # Mark schedule as played
+                        await db.schedules.update_one(
+                            {"id": schedule['id']},
+                            {"$set": {"is_played": True}}
+                        )
+                        
+                        logger.info(f"Auto-started: {dj_set['dj_name']} - {dj_set['title']}")
+        
+        except Exception as e:
+            logger.error(f"Scheduler error: {e}")
+        
+        # Check every 30 seconds
+        await asyncio.sleep(30)
+
+@app.on_event("startup")
+async def startup_event():
+    global scheduler_task
+    scheduler_task = asyncio.create_task(check_schedules())
+    logger.info("Scheduler started - checking every 30 seconds")
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
+    global scheduler_task
+    if scheduler_task:
+        scheduler_task.cancel()
     client.close()
