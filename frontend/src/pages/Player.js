@@ -61,7 +61,7 @@ const Player = () => {
   };
 
   const togglePlay = () => {
-    if (!nowPlaying?.audio_data) {
+    if (!nowPlaying?.audio_data && !nowPlaying?.audio_url) {
       toast.error("No audio available");
       return;
     }
