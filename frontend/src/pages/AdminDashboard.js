@@ -91,24 +91,52 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleFileUpload = (e, type) => {
+  const handleFileUpload = async (e, type) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
       if (type === 'audio') {
-        setDjSetForm({ ...djSetForm, audio_data: reader.result });
-        toast.success("Audio file loaded");
+        toast.info("Uploading audio file...");
+        const response = await axios.post(`${API}/upload-audio`, formData, {
+          headers: { 
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'multipart/form-data'
+          }
+        });
+        const fullUrl = `${BACKEND_URL}${response.data.audio_url}`;
+        setDjSetForm({ ...djSetForm, audio_url: fullUrl, audio_data: "" });
+        toast.success("Audio file uploaded successfully!");
       } else if (type === 'artwork') {
-        setDjSetForm({ ...djSetForm, artwork_url: reader.result });
-        toast.success("Artwork loaded");
+        toast.info("Uploading artwork...");
+        const response = await axios.post(`${API}/upload-artwork`, formData, {
+          headers: { 
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'multipart/form-data'
+          }
+        });
+        const fullUrl = `${BACKEND_URL}${response.data.artwork_url}`;
+        setDjSetForm({ ...djSetForm, artwork_url: fullUrl });
+        toast.success("Artwork uploaded successfully!");
       } else if (type === 'event-image') {
-        setEventForm({ ...eventForm, image_url: reader.result });
-        toast.success("Event image loaded");
+        toast.info("Uploading event image...");
+        const response = await axios.post(`${API}/upload-artwork`, formData, {
+          headers: { 
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'multipart/form-data'
+          }
+        });
+        const fullUrl = `${BACKEND_URL}${response.data.artwork_url}`;
+        setEventForm({ ...eventForm, image_url: fullUrl });
+        toast.success("Event image uploaded successfully!");
       }
-    };
-    reader.readAsDataURL(file);
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast.error("Failed to upload file. Please try again.");
+    }
   };
 
   const handleCreateDJSet = async (e) => {
