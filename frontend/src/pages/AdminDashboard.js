@@ -403,23 +403,67 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {djSets.map((set) => (
-                    <div key={set.id} className="flex items-center justify-between p-4 bg-white/5 rounded-lg" data-testid="djset-item">
-                      <div className="flex-1">
-                        <h4 className="text-white font-semibold">{set.title}</h4>
-                        <p className="text-white/60 text-sm">{set.dj_name} • {set.genre} • {set.duration}</p>
+                  {djSets.map((set) => {
+                    const isPlaying = nowPlaying?.dj_set_id === set.id;
+                    return (
+                      <div 
+                        key={set.id} 
+                        className={`flex items-center justify-between p-4 rounded-lg transition-all ${
+                          isPlaying 
+                            ? 'bg-gradient-to-r from-[#ff6b35]/20 to-[#ffa94d]/20 border-2 border-[#ff6b35]' 
+                            : 'bg-white/5 border-2 border-transparent'
+                        }`}
+                        data-testid="djset-item"
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h4 className="text-white font-semibold">{set.title}</h4>
+                            {isPlaying && (
+                              <span className="px-2 py-1 bg-[#ff6b35] text-white text-xs rounded-full font-semibold animate-pulse">
+                                ON AIR
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-white/60 text-sm">{set.dj_name} • {set.genre} • {set.duration}</p>
+                          <p className="text-white/40 text-xs mt-1">
+                            {set.audio_url ? '🔗 URL' : set.audio_data ? '📁 Uploaded' : '❌ No audio'}
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button 
+                            size="sm" 
+                            onClick={() => handleEditDJSet(set)} 
+                            variant="outline"
+                            className="border-[#ff6b35]/50 text-[#ff6b35] hover:bg-[#ff6b35] hover:text-white"
+                            data-testid="edit-djset-btn"
+                          >
+                            Edit
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            onClick={() => handleSetNowPlaying(set.id)} 
+                            className={`${
+                              isPlaying 
+                                ? 'bg-green-600 hover:bg-green-700' 
+                                : 'bg-[#ff6b35] hover:bg-[#ff7640]'
+                            }`}
+                            data-testid="set-now-playing-btn"
+                          >
+                            <Play className="w-4 h-4 mr-1" />
+                            {isPlaying ? 'Playing' : 'Play Now'}
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="destructive" 
+                            onClick={() => handleDeleteDJSet(set.id)} 
+                            data-testid="delete-djset-btn"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Button size="sm" onClick={() => handleSetNowPlaying(set.id)} className="bg-[#ff6b35] hover:bg-[#ff7640]" data-testid="set-now-playing-btn">
-                          <Play className="w-4 h-4 mr-1" />
-                          Play Now
-                        </Button>
-                        <Button size="sm" variant="destructive" onClick={() => handleDeleteDJSet(set.id)} data-testid="delete-djset-btn">
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                   {djSets.length === 0 && (
                     <p className="text-white/50 text-center py-8">No DJ sets uploaded yet</p>
                   )}
