@@ -88,16 +88,20 @@ const AdminDashboard = () => {
 
   const fetchData = async (authToken) => {
     try {
-      const [setsRes, eventsRes, nowPlayingRes, schedulesRes] = await Promise.all([
+      const [setsRes, eventsRes, nowPlayingRes, schedulesRes, storageRes] = await Promise.all([
         axios.get(`${API}/dj-sets`),
         axios.get(`${API}/events`),
         axios.get(`${API}/now-playing`),
-        axios.get(`${API}/schedules`)
+        axios.get(`${API}/schedules`),
+        axios.get(`${API}/storage-stats`, {
+          headers: { Authorization: `Bearer ${authToken}` }
+        })
       ]);
       setDjSets(setsRes.data);
       setEvents(eventsRes.data);
       setNowPlaying(nowPlayingRes.data);
       setSchedules(schedulesRes.data);
+      setStorageStats(storageRes.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
