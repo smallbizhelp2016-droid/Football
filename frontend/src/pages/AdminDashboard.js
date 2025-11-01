@@ -353,12 +353,12 @@ const AdminDashboard = () => {
                 <form onSubmit={handleCreateDJSet} className="space-y-4">
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-white/80">Title</Label>
-                      <Input value={djSetForm.title} onChange={(e) => setDjSetForm({...djSetForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white" required data-testid="djset-title-input" />
-                    </div>
-                    <div>
                       <Label className="text-white/80">DJ Name</Label>
                       <Input value={djSetForm.dj_name} onChange={(e) => setDjSetForm({...djSetForm, dj_name: e.target.value})} className="bg-white/5 border-white/10 text-white" required data-testid="djset-dj-input" />
+                    </div>
+                    <div>
+                      <Label className="text-white/80">Title</Label>
+                      <Input value={djSetForm.title} onChange={(e) => setDjSetForm({...djSetForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white" required data-testid="djset-title-input" />
                     </div>
                     <div>
                       <Label className="text-white/80">Genre</Label>
