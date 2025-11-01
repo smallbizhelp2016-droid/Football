@@ -195,7 +195,8 @@ async def set_now_playing(dj_set_id: str, username: str = Depends(verify_token))
         dj_name=dj_set['dj_name'],
         description=dj_set['description'],
         artwork_url=dj_set.get('artwork_url'),
-        audio_data=dj_set.get('audio_data')
+        audio_data=dj_set.get('audio_data'),
+        audio_url=dj_set.get('audio_url')
     )
     
     doc = now_playing.model_dump()
