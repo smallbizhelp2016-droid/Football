@@ -191,7 +191,7 @@ async def get_now_playing():
     return now_playing
 
 # Chat
-@api_router.post("/chat", response_model=ChatMessage)
+@api_router.post("/chat", response_model=ChatMessage, status_code=status.HTTP_201_CREATED)
 async def send_message(message: ChatMessageCreate):
     chat_msg = ChatMessage(**message.model_dump())
     doc = chat_msg.model_dump()
