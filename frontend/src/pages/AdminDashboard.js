@@ -225,6 +225,56 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleScheduleClick = (set) => {
+    setSchedulingSet(set);
+    setShowScheduleModal(true);
+    // Set default to current time + 1 hour in UK timezone
+    const now = new Date();
+    now.setHours(now.getHours() + 1);
+    const localDateTime = now.toISOString().slice(0, 16);
+    setScheduleDateTime(localDateTime);
+  };
+
+  const handleCreateSchedule = async () => {
+    if (!scheduleDateTime) {
+      toast.error("Please select date and time");
+      return;
+    }
+
+    try {
+      // Convert to ISO format with timezone
+      const scheduledDate = new Date(scheduleDateTime);
+      const isoString = scheduledDate.toISOString();
+
+      await axios.post(`${API}/schedules`, {
+        dj_set_id: schedulingSet.id,
+        scheduled_datetime: isoString
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      toast.success(`Scheduled ${schedulingSet.dj_name} for ${scheduledDate.toLocaleString('en-GB', { timeZone: 'Europe/London' })}`);
+      setShowScheduleModal(false);
+      setSchedulingSet(null);
+      setScheduleDateTime("");
+      fetchData(token);
+    } catch (error) {
+      toast.error("Failed to create schedule");
+    }
+  };
+
+  const handleDeleteSchedule = async (scheduleId) => {
+    try {
+      await axios.delete(`${API}/schedules/${scheduleId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Schedule deleted");
+      fetchData(token);
+    } catch (error) {
+      toast.error("Failed to delete schedule");
+    }
+  };
+
   const handleDeleteDJSet = async (djSetId) => {
     try {
       await axios.delete(`${API}/dj-sets/${djSetId}`, {
