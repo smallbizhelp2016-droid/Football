@@ -288,6 +288,9 @@ async def delete_event(event_id: str, username: str = Depends(verify_token)):
         raise HTTPException(status_code=404, detail="Event not found")
     return {"message": "Event deleted"}
 
+# Mount static files for uploads
+app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+
 app.include_router(api_router)
 
 app.add_middleware(
