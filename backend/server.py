@@ -326,9 +326,9 @@ async def delete_event(event_id: str, username: str = Depends(verify_token)):
 
 app.include_router(api_router)
 
-# Serve uploaded files with proper CORS headers
-@app.head("/uploads/audio/{filename}")
-@app.get("/uploads/audio/{filename}")
+# Serve uploaded files with proper CORS headers via /api/ prefix
+@api_router.head("/uploads/audio/{filename}")
+@api_router.get("/uploads/audio/{filename}")
 async def serve_audio(filename: str):
     file_path = AUDIO_DIR / filename
     if not file_path.exists():
@@ -346,8 +346,8 @@ async def serve_audio(filename: str):
         }
     )
 
-@app.head("/uploads/artwork/{filename}")
-@app.get("/uploads/artwork/{filename}")
+@api_router.head("/uploads/artwork/{filename}")
+@api_router.get("/uploads/artwork/{filename}")
 async def serve_artwork(filename: str):
     file_path = ARTWORK_DIR / filename
     if not file_path.exists():
