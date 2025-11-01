@@ -452,19 +452,26 @@ const AdminDashboard = () => {
                           >
                             Edit
                           </Button>
-                          <Button 
-                            size="sm" 
-                            onClick={() => handleSetNowPlaying(set.id)} 
-                            className={`${
-                              isPlaying 
-                                ? 'bg-green-600 hover:bg-green-700' 
-                                : 'bg-[#ff6b35] hover:bg-[#ff7640]'
-                            }`}
-                            data-testid="set-now-playing-btn"
-                          >
-                            <Play className="w-4 h-4 mr-1" />
-                            {isPlaying ? 'Playing' : 'Play Now'}
-                          </Button>
+                          {isPlaying ? (
+                            <Button 
+                              size="sm" 
+                              onClick={handleStopPlaying}
+                              className="bg-red-600 hover:bg-red-700"
+                              data-testid="stop-playing-btn"
+                            >
+                              Stop
+                            </Button>
+                          ) : (
+                            <Button 
+                              size="sm" 
+                              onClick={() => handleSetNowPlaying(set.id)} 
+                              className="bg-[#ff6b35] hover:bg-[#ff7640]"
+                              data-testid="set-now-playing-btn"
+                            >
+                              <Play className="w-4 h-4 mr-1" />
+                              Play Now
+                            </Button>
+                          )}
                           <Button 
                             size="sm" 
                             variant="destructive" 
